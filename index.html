@@ -4,123 +4,58 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>ระบบกำกับและรายงานผลการแข่งขัน อวท. ระดับภาคตะวันออกเฉียงเหนือ ครั้งที่ 36</title>
-  <meta name="description" content="ระบบประมวลผล ติดตามสถานะ 6 ด่าน และรายงานผลการแข่งขันทักษะวิชาชีพ อวท. ภาคตะวันออกเฉียงเหนือ ครั้งที่ 36 จ.อุดรธานี">
   <meta name="theme-color" content="#0B1120">
-
-  <!-- สำหรับแสดงการ์ดสวยงามเวลาแชร์ลิงก์ในกลุ่ม LINE / Facebook (นำไฟล์ ciV6-02.png วางคู่กับ index.html บน GitHub ได้เลย) -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="ระบบรายงานผลการแข่งขัน อวท. ภาคตะวันออกเฉียงเหนือ ครั้งที่ 36 (จ.อุดรธานี)">
   <meta property="og:description" content="เช็กสถานะส่งงานเลขาฯ 6 ด่าน • ประเมินความพึงพอใจ • ผลรางวัลสด VECSkills">
   <meta property="og:image" content="./ciV6-02.png">
   <link rel="icon" type="image/png" href="./ciV6-02.png">
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
+      width: 100%; height: 100%; height: 100dvh; overflow: hidden;
       background: #0B1120;
       font-family: "Prompt", "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
     }
     #app-frame {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      border: none;
-      background: #f8fafc;
-      z-index: 1;
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+      border: none; background: #f8fafc; z-index: 1;
     }
-    /* หน้าจอโหลดธีมอุดรธานี ระหว่างรอ Google Apps Script เปิดหน้าเว็บ (1-2 วินาที) */
     #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      color: #ffffff;
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; color: #ffffff;
       background: radial-gradient(circle at 50% 95%, #4a0e2e 0%, #0e172e 52%, #060b19 100%);
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-    #splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .logo-ring {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      padding: 4px;
+      width: 96px; height: 96px; border-radius: 50%; padding: 4px;
       background: linear-gradient(135deg, #facc15, #be185d);
       box-shadow: 0 0 32px rgba(250, 204, 21, 0.28);
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-    .logo-ring img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-      background: #0b1120;
-    }
-    .logo-fallback {
-      font-size: 40px;
-      line-height: 1;
-    }
+    .logo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: #0b1120; }
     .sp-badge {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #fde047;
-      background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      padding: 4px 12px;
-      border-radius: 99px;
-      margin-bottom: 10px;
-      letter-spacing: 0.3px;
+      font-size: 11.5px; font-weight: 700; color: #fde047;
+      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 4px 12px; border-radius: 99px; margin-bottom: 10px;
     }
-    .sp-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.4;
-      max-width: 320px;
-    }
-    .sp-sub {
-      font-size: 12.5px;
-      color: #94a3b8;
-      margin-top: 6px;
-    }
+    .sp-title { font-size: 17px; font-weight: 800; color: #ffffff; line-height: 1.4; max-width: 320px; }
+    .sp-sub { font-size: 12.5px; color: #94a3b8; margin-top: 6px; }
     .spinner {
-      width: 34px;
-      height: 34px;
-      margin-top: 20px;
-      border: 3.5px solid rgba(255, 255, 255, 0.16);
-      border-top-color: #facc15;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
+      width: 34px; height: 34px; margin-top: 20px;
+      border: 3.5px solid rgba(255, 255, 255, 0.16); border-top-color: #facc15;
+      border-radius: 50%; animation: spin 0.75s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-
-  <!-- หน้าจอต้อนรับระหว่างโหลด -->
   <div id="splash">
     <div class="logo-ring">
       <img src="./ciV6-02.png" alt="AFT 36" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <span class="logo-fallback" style="display:none;">🏅</span>
+      <span style="display:none;font-size:40px;">🏅</span>
     </div>
     <div class="sp-badge">AFT NE 36 • UDONTHANI</div>
     <div class="sp-title">ระบบกำกับและรายงานผลการแข่งขัน อวท.</div>
@@ -128,81 +63,44 @@
     <div class="spinner"></div>
   </div>
 
-  <!-- กรอบแสดงผลไร้แถบสีเทาของ Google Apps Script -->
-  <iframe
-    id="app-frame"
-    allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture"
-    allowfullscreen>
-  </iframe>
+  <iframe id="app-frame" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture" allowfullscreen></iframe>
 
-  <!-- LINE LIFF SDK -->
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
-    /* =====================================================================
-     * ตั้งค่าจุดเดียวที่นี่!
-     * 1. GAS_EXEC_URL : ใช้ลิงก์สาธารณะ (/macros/s/.../exec) เท่านั้น (ใส่ให้แล้ว)
-     *                   ห้ามใช้ลิงก์ที่มี /a/macros/cpmpoly.ac.th/ เพราะจะติดล็อกอินใน iframe
-     * 2. LIFF_ID      : วางรหัส LIFF ID (เช่น "2006543210-AbCdEfGh") ถ้ามี
-     *                   (หากยังไม่ได้ใส่ ระบบก็ส่งต่อพารามิเตอร์ทำงานได้ทันที!)
-     * ===================================================================== */
     var CONFIG = {
       GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbzHo40GA-zCvFlHe9iRHo1Ahre2i-Rcs-bjtQwnQ8UrabOUghUqM54sUhMZJsTj-UCO_g/exec",
-      LIFF_ID: "2013023532-QjPvVZfJ"
+      LIFF_ID: "2013023532-QjPvVZfJ" /* <-- วาง LIFF ID เช่น "2006543210-AbCdEfGh" ตรงนี้ */
     };
 
-    /* ถอดรหัสพารามิเตอร์ทั้งจาก URL ปกติ และจากตัวแปร liff.state ของ LINE LIFF ทันทีโดยไม่ต้องรอ SDK */
     function extractForwardQuery() {
-      var raw = window.location.search || "";
-      var params = new URLSearchParams(raw);
+      var params = new URLSearchParams(window.location.search || "");
       var liffState = params.get("liff.state");
-
       if (liffState) {
         params.delete("liff.state");
-        var cleanState = liffState.charAt(0) === "?" ? liffState.slice(1) : liffState;
-        var stateParams = new URLSearchParams(cleanState);
-        stateParams.forEach(function(val, key) {
-          if (!params.has(key)) params.set(key, val);
+        var clean = liffState.charAt(0) === "?" ? liffState.slice(1) : liffState;
+        new URLSearchParams(clean).forEach(function(v, k) {
+          if (!params.has(k)) params.set(k, v);
         });
       }
-      /* ลบพารามิเตอร์ภายในของ LINE OAuth ที่ไม่จำเป็นออก เพื่อให้ URL สะอาด */
       ["liffClientId", "liffRedirectUri", "code", "state", "friendship_status_changed"].forEach(function(k) {
         params.delete(k);
       });
-
       var qs = params.toString();
       return qs ? ("?" + qs) : "";
     }
 
-    function bootWrapper() {
+    (function boot() {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
       var query = extractForwardQuery();
-
-      /* เปลี่ยนชื่อหัวแท็บตามโหมดที่เรียกใช้งาน */
-      var p = new URLSearchParams(query);
-      if (p.get("mode") === "guide") document.title = "คู่มือเลขานุการ 6 ด่าน • อวท. ครั้งที่ 36";
-      else if (p.get("mode") === "kiosk") document.title = "แบบประเมินความพึงพอใจ • อวท. ครั้งที่ 36";
-      else if (p.get("station")) document.title = "โต๊ะฝ่ายที่ " + p.get("station") + " • ห้องประมวลผล อวท.";
-
-      frame.onload = function() {
-        setTimeout(function() { splash.classList.add("hide"); }, 180);
-      };
-      /* กันเหนียวกรณีเน็ตช้า ให้ซ่อนหน้าโหลดอัตโนมัติใน 4.5 วินาที */
+      frame.onload = function() { setTimeout(function() { splash.classList.add("hide"); }, 180); };
       setTimeout(function() { splash.classList.add("hide"); }, 4500);
-
       var sep = CONFIG.GAS_EXEC_URL.indexOf("?") === -1 ? "" : "&";
-      var targetUrl = sep ? (CONFIG.GAS_EXEC_URL + (query ? sep + query.slice(1) : "")) : (CONFIG.GAS_EXEC_URL + query);
-      frame.src = targetUrl;
-
-      /* เริ่มการทำงาน LINE LIFF SDK (ถ้าระบุ LIFF_ID ไว้) */
+      frame.src = sep ? (CONFIG.GAS_EXEC_URL + (query ? sep + query.slice(1) : "")) : (CONFIG.GAS_EXEC_URL + query);
       if (CONFIG.LIFF_ID && window.liff) {
-        window.liff.init({ liffId: CONFIG.LIFF_ID }).catch(function(err) {
-          console.warn("LIFF init notice:", err);
-        });
+        window.liff.init({ liffId: CONFIG.LIFF_ID }).catch(function() {});
       }
-    }
-
-    bootWrapper();
+    })();
   </script>
 </body>
 </html>
