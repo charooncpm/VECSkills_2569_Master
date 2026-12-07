@@ -68,35 +68,45 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
     var CONFIG = {
-      GAS_EXEC_URL: "https://script.google.com/macros/s/AKfycbzHo40GA-zCvFlHe9iRHo1Ahre2i-Rcs-bjtQwnQ8UrabOUghUqM54sUhMZJsTj-UCO_g/exec",
+      /* เติม /a/*/ หน้า macros/s/ เพื่อข้ามบั๊กหลายบัญชี Google บนมือถือ Android/Chrome 100% */
+      GAS_EXEC_URL: "https://script.google.com/a/*/macros/s/AKfycbzHo40GA-zCvFlHe9iRHo1Ahre2i-Rcs-bjtQwnQ8UrabOUghUqM54sUhMZJsTj-UCO_g/exec",
       LIFF_ID: "2013023532-QjPvVZfJ"
     };
 
-    function extractForwardQuery() {
-      var params = new URLSearchParams(window.location.search || "");
-      var liffState = params.get("liff.state");
+    function extractCleanQuery() {
+      var raw = new URLSearchParams(window.location.search || "");
+      var liffState = raw.get("liff.state");
       if (liffState) {
-        params.delete("liff.state");
-        var clean = liffState.charAt(0) === "?" ? liffState.slice(1) : liffState;
-        new URLSearchParams(clean).forEach(function(v, k) {
-          if (!params.has(k)) params.set(k, v);
+        var cleanState = liffState.charAt(0) === "?" ? liffState.slice(1) : liffState;
+        new URLSearchParams(cleanState).forEach(function(v, k) {
+          if (!raw.has(k)) raw.set(k, v);
         });
       }
-      ["liffClientId", "liffRedirectUri", "code", "state", "friendship_status_changed"].forEach(function(k) {
-        params.delete(k);
-      });
-      var qs = params.toString();
+      /* รองรับพารามิเตอร์ทุกโหมดของ Code.gs ครบถ้วน และตัด openExternalBrowser ทิ้ง */
+      var allowed = ["page", "mode", "step", "station", "skill", "guide", "full", "kiosk", "showqr", "tab", "admin", "role"];
+      var out = new URLSearchParams();
+      for (var i = 0; i < allowed.length; i++) {
+        var key = allowed[i];
+        if (raw.has(key) && raw.get(key) !== "") {
+          out.set(key, raw.get(key));
+        }
+      }
+      var qs = out.toString();
       return qs ? ("?" + qs) : "";
     }
 
     (function boot() {
       var frame = document.getElementById("app-frame");
       var splash = document.getElementById("splash");
-      var query = extractForwardQuery();
-      frame.onload = function() { setTimeout(function() { splash.classList.add("hide"); }, 180); };
+      var query = extractCleanQuery();
+
+      frame.onload = function() {
+        setTimeout(function() { splash.classList.add("hide"); }, 180);
+      };
       setTimeout(function() { splash.classList.add("hide"); }, 4500);
-      var sep = CONFIG.GAS_EXEC_URL.indexOf("?") === -1 ? "" : "&";
-      frame.src = sep ? (CONFIG.GAS_EXEC_URL + (query ? sep + query.slice(1) : "")) : (CONFIG.GAS_EXEC_URL + query);
+
+      frame.src = CONFIG.GAS_EXEC_URL + query;
+
       if (CONFIG.LIFF_ID && window.liff) {
         window.liff.init({ liffId: CONFIG.LIFF_ID }).catch(function() {});
       }
