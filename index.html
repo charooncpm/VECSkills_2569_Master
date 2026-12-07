@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>ระบบกำกับและรายงานผลการแข่งขัน อวท. ระดับภาคตะวันออกเฉียงเหนือ ครั้งที่ 36</title>
   <meta name="theme-color" content="#0B1120">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ระบบรายงานผลการแข่งขัน อวท. ภาคตะวันออกเฉียงเหนือ ครั้งที่ 36 (จ.อุดรธานี)">
   <meta property="og:description" content="เช็กสถานะส่งงานเลขาฯ 6 ด่าน • ประเมินความพึงพอใจ • ผลรางวัลสด VECSkills">
@@ -17,18 +20,18 @@
       background: #0B1120;
       font-family: "Prompt", "Sarabun", -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    #app-frame {
-      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
-      border: none; background: #f8fafc; z-index: 1;
-    }
+    /* วางหน้าโหลดไว้ชั้นล่าง (z-index: 1) ไม่มีวันบังหน้าเว็บจริงค้าง */
     #splash {
-      position: fixed; inset: 0; z-index: 9999;
+      position: fixed; inset: 0; z-index: 1;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 24px; text-align: center; color: #ffffff;
       background: radial-gradient(circle at 50% 95%, #4a0e2e 0%, #0e172e 52%, #060b19 100%);
-      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    /* วาง iframe โปร่งแสงไว้ชั้นบน (z-index: 2) ทันทีที่โหลดเสร็จจะแสดงทับหน้าโหลดอัตโนมัติ */
+    #app-frame {
+      position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+      border: none; background: transparent; z-index: 2;
+    }
     .logo-ring {
       width: 96px; height: 96px; border-radius: 50%; padding: 4px;
       background: linear-gradient(135deg, #facc15, #be185d);
@@ -57,23 +60,18 @@
       <img src="./ciV6-02.png" alt="AFT 36" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
       <span style="display:none;font-size:40px;">🏅</span>
     </div>
-    <div class="sp-badge">AFT NE 36 • UDONTHANI</div>
+    <div class="sp-badge">AFT NE 36 • READY</div>
     <div class="sp-title">ระบบกำกับและรายงานผลการแข่งขัน อวท.</div>
-    <div class="sp-sub">กำลังเชื่อมต่อห้องประมวลผลแบบเรียลไทม์...</div>
+    <div class="sp-sub">กำลังเปิดหน้ากระดานประมวลผล...</div>
     <div class="spinner"></div>
   </div>
 
-  <iframe id="app-frame" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture" allowfullscreen></iframe>
+  <iframe id="app-frame" allowtransparency="true" allow="camera; microphone; clipboard-read; clipboard-write; fullscreen; display-capture" allowfullscreen></iframe>
 
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
-    var CONFIG = {
-      /* เติม /a/*/ หน้า macros/s/ เพื่อข้ามบั๊กหลายบัญชี Google บนมือถือ Android/Chrome 100% */
-      GAS_EXEC_URL: "https://script.google.com/a/*/macros/s/AKfycbzHo40GA-zCvFlHe9iRHo1Ahre2i-Rcs-bjtQwnQ8UrabOUghUqM54sUhMZJsTj-UCO_g/exec",
-      LIFF_ID: "2013023532-QjPvVZfJ"
-    };
+    var GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbzHo40GA-zCvFlHe9iRHo1Ahre2i-Rcs-bjtQwnQ8UrabOUghUqM54sUhMZJsTj-UCO_g/exec";
 
-    function extractCleanQuery() {
+    function buildTargetUrl() {
       var raw = new URLSearchParams(window.location.search || "");
       var liffState = raw.get("liff.state");
       if (liffState) {
@@ -82,7 +80,6 @@
           if (!raw.has(k)) raw.set(k, v);
         });
       }
-      /* รองรับพารามิเตอร์ทุกโหมดของ Code.gs ครบถ้วน และตัด openExternalBrowser ทิ้ง */
       var allowed = ["page", "mode", "step", "station", "skill", "guide", "full", "kiosk", "showqr", "tab", "admin", "role"];
       var out = new URLSearchParams();
       for (var i = 0; i < allowed.length; i++) {
@@ -92,25 +89,15 @@
         }
       }
       var qs = out.toString();
-      return qs ? ("?" + qs) : "";
+      return GAS_EXEC_URL + (qs ? ("?" + qs) : "");
     }
 
-    (function boot() {
-      var frame = document.getElementById("app-frame");
-      var splash = document.getElementById("splash");
-      var query = extractCleanQuery();
-
-      frame.onload = function() {
-        setTimeout(function() { splash.classList.add("hide"); }, 180);
-      };
-      setTimeout(function() { splash.classList.add("hide"); }, 4500);
-
-      frame.src = CONFIG.GAS_EXEC_URL + query;
-
-      if (CONFIG.LIFF_ID && window.liff) {
-        window.liff.init({ liffId: CONFIG.LIFF_ID }).catch(function() {});
-      }
-    })();
+    var frame = document.getElementById("app-frame");
+    frame.onload = function() {
+      var sp = document.getElementById("splash");
+      if (sp) sp.style.display = "none";
+    };
+    frame.src = buildTargetUrl();
   </script>
 </body>
 </html>
